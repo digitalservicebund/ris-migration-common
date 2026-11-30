@@ -74,7 +74,7 @@ jobs:
         with:
           sourceDir: test-reports/${REPOSITORY_NAME}/allure-tests
           subPath: history
-          targetPath: "
+          targetPath: build/allure-results/history
           BUCKET_ACCESS_KEY_ID: ${{ secrets.REPORTS_BUCKET_ACCESS_KEY_ID }}
           BUCKET_SECRET_ACCESS_KEY: ${{ secrets.REPORTS_BUCKET_SECRET_ACCESS_KEY }}
       - name: Generate Allure test report
