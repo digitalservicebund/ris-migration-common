@@ -72,7 +72,7 @@ jobs:
       - name: Restore Allure history from S3
         uses: digitalservicebund/add-ris-report/download-latest@2e053ee44858cb9d29768c419190db30a234d744 # v3.0.2
         with:
-          sourceDir: test-reports/${{ vars.REPOSITORY_NAME }}/allure-tests
+          sourceDir: test-reports/${{ github.event.repository.name }}/allure-tests
           subPath: history
           targetPath: build/allure-results/history
           BUCKET_ACCESS_KEY_ID: ${{ secrets.REPORTS_BUCKET_ACCESS_KEY_ID }}
