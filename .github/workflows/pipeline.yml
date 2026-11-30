@@ -70,24 +70,13 @@ jobs:
       # Source is the history/ inside the last published report (add-ris-report
       # writes …/allure-tests/latest/). See https://allurereport.org/docs/history-and-retries/
       - name: Restore Allure history from S3
-        continue-on-error: true
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.REPORTS_BUCKET_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.REPORTS_BUCKET_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: eu01
-          AWS_ENDPOINT_URL_S3: https://object.storage.eu01.onstackit.cloud/
-          REPOSITORY_NAME: ${{ github.event.repository.name }}
-        run: |
-          if [ -z "$AWS_ACCESS_KEY_ID" ]; then
-            echo "No reports bucket credentials; skipping Allure history restore"
-            exit 0
-          fi
-          mkdir -p build/allure-results/history
-          aws s3 sync \
-            "s3://ds-ris-reports-prod/test-reports/${REPOSITORY_NAME}/allure-tests/latest/history/" \
-            build/allure-results/history/ \
-            || true
-
+        uses: digitalservicebund/add-ris-report/download-latest@2e053ee44858cb9d29768c419190db30a234d744 # v3.0.2
+        with:
+          sourceDir: test-reports/${{ github.event.repository.name }}/allure-tests
+          subPath: history
+          targetPath: build/allure-results/history
+          BUCKET_ACCESS_KEY_ID: ${{ secrets.REPORTS_BUCKET_ACCESS_KEY_ID }}
+          BUCKET_SECRET_ACCESS_KEY: ${{ secrets.REPORTS_BUCKET_SECRET_ACCESS_KEY }}
       - name: Generate Allure test report
         run: ./gradlew allureReport --no-daemon
 
