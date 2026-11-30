@@ -27,7 +27,7 @@ jobs:
           name: backend-allure-test-report
           path: tmp/allure-test-report/
       - name: Add Allure test report for push
-        uses: digitalservicebund/add-ris-report@31a248ea368f94bfa3a012da3c202bcc6be2debe
+        uses: digitalservicebund/add-ris-report@2e053ee44858cb9d29768c419190db30a234d744 # v3.0.2
         with:
           filePath: tmp/allure-test-report
           destinationDir: test-reports/${{ env.REPOSITORY_NAME }}/allure-tests
@@ -43,7 +43,7 @@ jobs:
           name: license-report
           path: tmp/license-report/
       - name: Add license report for push
-        uses: digitalservicebund/add-ris-report@31a248ea368f94bfa3a012da3c202bcc6be2debe
+        uses: digitalservicebund/add-ris-report@2e053ee44858cb9d29768c419190db30a234d744 # v3.0.2
         with:
           filePath: tmp/license-report/index.html
           destinationDir: licence-reports/backend/${{ env.REPOSITORY_NAME }}
@@ -57,7 +57,7 @@ jobs:
           name: code-documentation
           path: tmp/code-documentation/
       - name: Add code documentation for push
-        uses: digitalservicebund/add-ris-report@31a248ea368f94bfa3a012da3c202bcc6be2debe
+        uses: digitalservicebund/add-ris-report@2e053ee44858cb9d29768c419190db30a234d744 # v3.0.2
         with:
           filePath: tmp/code-documentation
           destinationDir: code-documentation/backend/${{ env.REPOSITORY_NAME }}
