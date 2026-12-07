@@ -73,7 +73,7 @@ class FileItemWriterTest {
   @Test
   void writeToOutput_staticMethod_writesHtmlFile(@TempDir Path outDir) throws Exception {
     Function<TestItem, String> htmlExtractor =
-        (item) -> String.format("<div>%s</div>", item.getXmlContent());
+        item -> String.format("<div>%s</div>", item.getXmlContent());
     FileItemWriter.writeToOutput(
         new TestItem("HTML", "<data/>"), outDir.toString(), ".html", htmlExtractor);
 

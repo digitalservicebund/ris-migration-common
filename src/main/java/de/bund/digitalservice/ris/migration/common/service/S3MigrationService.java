@@ -179,15 +179,14 @@ public class S3MigrationService {
     for (S3Object s3Object : page.contents()) {
       String key = s3Object.key();
       if (keyFilter.test(key)) {
-        executor.submit(
-            () -> {
-              try {
-                downloadFile(localDest, sourcePrefix, key);
-                successCount.incrementAndGet();
-              } catch (S3Exception | IOException e) {
-                log.error("Failed to download file: {}", key, e);
-              }
-            });
+        executor.submit(() -> {
+          try {
+            downloadFile(localDest, sourcePrefix, key);
+            successCount.incrementAndGet();
+          } catch (S3Exception | IOException e) {
+            log.error("Failed to download file: {}", key, e);
+          }
+        });
       }
     }
   }
@@ -473,11 +472,10 @@ public class S3MigrationService {
     AtomicInteger offset = new AtomicInteger();
     keyList.stream()
         .gather(Gatherers.windowFixed(KEY_LOG_BATCH_SIZE))
-        .forEach(
-            batch -> {
-              int i = offset.getAndAdd(batch.size());
-              log.info("{} [{}-{}/{}]: {}", action, i + 1, i + batch.size(), keyList.size(), batch);
-            });
+        .forEach(batch -> {
+          int i = offset.getAndAdd(batch.size());
+          log.info("{} [{}-{}/{}]: {}", action, i + 1, i + batch.size(), keyList.size(), batch);
+        });
   }
 
   private Set<String> listDestinationKeys() {

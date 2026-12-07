@@ -21,6 +21,7 @@ public class MigrationTypeReader {
         chunkContext
             .getStepContext()
             .getStepExecution()
+            .getJobExecution()
             .getJobParameters()
             .getString("migrationType"));
   }

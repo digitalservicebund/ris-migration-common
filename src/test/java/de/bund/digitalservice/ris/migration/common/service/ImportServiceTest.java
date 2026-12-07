@@ -79,13 +79,12 @@ class ImportServiceTest {
   void importData_localMode_missingDirectory_doesNotThrow() throws Exception {
     when(s3ServiceProvider.getIfAvailable()).thenReturn(null);
 
-    assertThatCode(
-            () ->
-                service.importData(
-                    new ExecutionContext(),
-                    MigrationType.DAILY,
-                    "/nonexistent/path",
-                    LocalDate.of(2025, Month.JANUARY, 15)))
+    assertThatCode(() ->
+            service.importData(
+                new ExecutionContext(),
+                MigrationType.DAILY,
+                "/nonexistent/path",
+                LocalDate.of(2025, Month.JANUARY, 15)))
         .doesNotThrowAnyException();
   }
 }
