@@ -42,10 +42,9 @@ public class NoDataFoundStepListener implements StepExecutionListener {
   public ExitStatus afterStep(@Nonnull StepExecution stepExecution) {
     long companionReadCount =
         stepExecution.getJobExecution().getStepExecutions().stream()
-            .filter(
-                execution ->
-                    execution.getStepName() != null
-                        && companionStepNames.contains(execution.getStepName()))
+            .filter(execution ->
+                execution.getStepName() != null
+                    && companionStepNames.contains(execution.getStepName()))
             .mapToLong(StepExecution::getReadCount)
             .sum();
 
