@@ -10,8 +10,6 @@ on:
   workflow_dispatch:
   workflow_call:
     secrets:
-      SONAR_TOKEN:
-        required: true
       REPORTS_BUCKET_ACCESS_KEY_ID:
         required: true
       REPORTS_BUCKET_SECRET_ACCESS_KEY:
@@ -19,9 +17,11 @@ on:
 
 jobs:
   pipeline:
+    permissions:
+      contents: read
+      id-token: write # secretless SonarQube authentication via GitHub OIDC
     uses: "./.github/workflows/pipeline.yml"
     secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       REPORTS_BUCKET_ACCESS_KEY_ID: ${{ secrets.REPORTS_BUCKET_ACCESS_KEY_ID }}
       REPORTS_BUCKET_SECRET_ACCESS_KEY: ${{ secrets.REPORTS_BUCKET_SECRET_ACCESS_KEY }}
 
