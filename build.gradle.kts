@@ -18,7 +18,7 @@ repositories {
 }
 
 group = "de.bund.digitalservice.ris"
-version = System.getenv("RELEASE_VERSION") ?: "0.11.0"
+version = System.getenv("RELEASE_VERSION") ?: "0.12.1"
 
 java {
   toolchain {
