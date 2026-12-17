@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Function;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.batch.infrastructure.item.Chunk;
@@ -26,6 +27,8 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When opening the writer, given a nested output directory that does not exist, then the directory is created")
   void open_createsOutputDirectory(@TempDir Path base) throws Exception {
     Path outDir = base.resolve("output/nested");
     var writer = new FileItemWriter<TestItem>(outDir.toString(), ".xml");
@@ -36,6 +39,7 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName("When writing, given an item, then a file with its content is created")
   void write_createsFileWithContent(@TempDir Path outDir) throws Exception {
     var writer = new FileItemWriter<TestItem>(outDir.toString(), ".xml");
     writer.open(new ExecutionContext());
@@ -48,6 +52,7 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName("When writing, given a filter, then rejected items are not written")
   void write_withFilter_skipsRejectedItems(@TempDir Path outDir) throws Exception {
     var writer =
         new FileItemWriter<TestItem>(
@@ -62,6 +67,8 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing to output, given an item and the XML extension, then an XML file is written")
   void writeToOutput_staticMethod_writesXmlFile(@TempDir Path outDir) throws Exception {
     FileItemWriter.writeToOutput(new TestItem("STATIC", "<data/>"), outDir.toString(), ".xml");
 
@@ -71,6 +78,8 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing to output, given an item and an HTML content extractor, then an HTML file is written")
   void writeToOutput_staticMethod_writesHtmlFile(@TempDir Path outDir) throws Exception {
     Function<TestItem, String> htmlExtractor =
         item -> String.format("<div>%s</div>", item.getXmlContent());
@@ -83,6 +92,8 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing to output, given an output directory that does not exist yet, then it is created and the file is written")
   void writeToOutput_staticMethod_outputDirectoryDoesNotExistYet_createsItAndWritesFile(
       @TempDir Path base) throws Exception {
     Path outDir = base.resolve("not-yet-created");
@@ -95,6 +106,8 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing to output, given a document number and extension, then the file is written at the relative path")
   void writeToOutput_writesFileAtRelativePath(@TempDir Path outDir) {
     FileItemWriter.writeToOutput(new TestItem("DOC001", "<data/>"), outDir.toString(), ".akn.xml");
 
@@ -106,6 +119,7 @@ class FileItemWriterTest {
   }
 
   @Test
+  @DisplayName("When writing, given an empty chunk, then nothing is written")
   void write_emptyChunk_writesNothing(@TempDir Path outDir) throws Exception {
     var writer = new FileItemWriter<TestItem>(outDir.toString(), ".xml");
     writer.open(new ExecutionContext());

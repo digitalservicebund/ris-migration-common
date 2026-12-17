@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -31,6 +32,8 @@ class PrintMigrationErrorsListenerTest {
   }
 
   @Test
+  @DisplayName(
+      "When the step has finished, given no errors, then the failed documents count is not queried")
   void afterStep_noErrors_doesNotQueryFailedDocumentsCount() {
     when(countedErrorsSupplier.get()).thenReturn(List.of());
     var stepExecution = mock(StepExecution.class);
@@ -42,6 +45,8 @@ class PrintMigrationErrorsListenerTest {
   }
 
   @Test
+  @DisplayName(
+      "When the step has finished, given errors, then the failed documents count is queried")
   void afterStep_withErrors_queriesFailedDocumentCount() {
     CountedError error =
         new CountedError() {
@@ -65,6 +70,7 @@ class PrintMigrationErrorsListenerTest {
   }
 
   @Test
+  @DisplayName("When the step has finished, given a step execution, then null is returned")
   void afterStep_returnsNull() {
     when(countedErrorsSupplier.get()).thenReturn(List.of());
     var stepExecution = mock(StepExecution.class);

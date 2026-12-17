@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -36,6 +37,8 @@ class S3DeletionWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing deletions, given a document present in the database, then it is deleted from S3 and the database")
   void write_deletesFromS3AndDatabase() {
     when(recordFinder.apply("DOC001")).thenReturn(Optional.of("entity-DOC001"));
 
@@ -47,6 +50,8 @@ class S3DeletionWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing deletions, given a document missing in the database, then it is only deleted from S3")
   void write_recordNotInDatabase_onlyDeletesFromS3() {
     when(recordFinder.apply("MISSING")).thenReturn(Optional.empty());
 
@@ -57,6 +62,8 @@ class S3DeletionWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing deletions, given multiple references and extensions, then all files are deleted in one request")
   void write_multipleReferencesAndExtensions_deletesAllFilesInOneRequest() {
     S3DeletionWriter<String> multiExtensionWriter =
         new S3DeletionWriter<>(
@@ -80,6 +87,7 @@ class S3DeletionWriterTest {
   }
 
   @Test
+  @DisplayName("When writing deletions, given an empty chunk, then nothing happens")
   void write_emptyChunk_doesNothing() {
     writer.write(new Chunk<>(List.of()));
 
@@ -87,6 +95,8 @@ class S3DeletionWriterTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing deletions, given local mode without S3, then S3 is skipped but the record is still deleted")
   void write_localMode_skipsS3DeleteButStillDeletesRecord() {
     S3DeletionWriter<String> localWriter =
         new S3DeletionWriter<>(null, recordFinder, recordDeleter, List.of(".akn.xml"));

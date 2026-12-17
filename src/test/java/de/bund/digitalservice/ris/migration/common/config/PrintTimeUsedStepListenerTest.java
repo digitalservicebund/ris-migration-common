@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.time.Month;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.batch.core.step.StepExecution;
@@ -16,6 +17,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 class PrintTimeUsedStepListenerTest {
 
   @Test
+  @DisplayName("When the step has finished, given a step execution, then null is returned")
   void afterStep_returnsNull() {
     var listener = new PrintTimeUsedStepListener();
     var stepExecution = mock(StepExecution.class);
@@ -30,6 +32,8 @@ class PrintTimeUsedStepListenerTest {
   }
 
   @Test
+  @DisplayName(
+      "When the step has finished, given a duration of zero, then no exception is thrown and null is returned")
   void afterStep_zeroDuration_doesNotThrow() {
     var listener = new PrintTimeUsedStepListener();
     var stepExecution = mock(StepExecution.class);
@@ -42,6 +46,8 @@ class PrintTimeUsedStepListenerTest {
   }
 
   @Test
+  @DisplayName(
+      "When a step starts, given a step name, then a start banner with the step name is logged")
   void beforeStep(CapturedOutput output) {
     var listener = new PrintTimeUsedStepListener();
     var stepExecution = mock(StepExecution.class);

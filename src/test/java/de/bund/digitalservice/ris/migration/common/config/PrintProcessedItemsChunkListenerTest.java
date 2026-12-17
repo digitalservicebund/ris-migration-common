@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
 
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.batch.core.BatchStatus;
@@ -24,12 +25,15 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 class PrintProcessedItemsChunkListenerTest {
 
   @Test
+  @DisplayName("When a chunk has been processed, given an empty chunk, then no exception is thrown")
   void afterChunk_emptyChunk_doesNotThrow() {
     var listener = new PrintProcessedItemsChunkListener<String, String>();
     assertThatCode(() -> listener.afterChunk(new Chunk<>(List.of()))).doesNotThrowAnyException();
   }
 
   @Test
+  @DisplayName(
+      "When chunks have been processed, given multiple chunks, then the running total is logged")
   void afterChunk_multipleInvocations_logsRunningTotal(CapturedOutput output) {
     var listener = new PrintProcessedItemsChunkListener<String, String>();
     var chunk = new Chunk<>(List.of("a", "b"));
@@ -41,6 +45,8 @@ class PrintProcessedItemsChunkListenerTest {
   }
 
   @Test
+  @DisplayName(
+      "When a step starts, given chunks were processed before, then the running total is reset")
   void beforeStep_resetsRunningTotal(CapturedOutput output) {
     var listener = new PrintProcessedItemsChunkListener<String, String>();
     var chunk = new Chunk<>(List.of("a", "b"));
@@ -56,6 +62,8 @@ class PrintProcessedItemsChunkListenerTest {
   }
 
   @Test
+  @DisplayName(
+      "When executing a step, given the step is executed twice, then counting starts from zero each time")
   void stepExecutedTwice_countsFromZeroEachTime(CapturedOutput output) throws Exception {
     var jobRepository = new ResourcelessJobRepository();
     Step step =

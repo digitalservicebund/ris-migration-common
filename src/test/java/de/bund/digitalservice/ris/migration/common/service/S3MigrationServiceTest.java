@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -81,6 +82,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When resolving the daily source path, given a date, then the prefix of the previous day is returned")
   void resolveDailySourcePath_returnsPrefixForPreviousDay() {
     when(bucketPrefixBuilder.buildDailyPrefix(LocalDate.of(2025, Month.JANUARY, 14)))
         .thenReturn("daily/2025/01/14/");
@@ -91,6 +94,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When asserting that a folder exists, given an existing folder, then no exception is thrown")
   void assertFolderExists_folderExists_doesNotThrow() {
     var s3Object = S3Object.builder().key("daily/prefix/file.xml").build();
     var response = ListObjectsV2Response.builder().contents(List.of(s3Object)).build();
@@ -100,6 +105,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When asserting that a folder exists, given an empty folder, then a file not found exception is thrown")
   void assertFolderExists_folderEmpty_throwsFileNotFoundException() {
     var response = ListObjectsV2Response.builder().contents(List.of()).build();
     when(sourceClient.listObjectsV2(any(ListObjectsV2Request.class))).thenReturn(response);
@@ -110,6 +117,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When deleting, given a key, then the object is deleted and recorded in the changelog")
   void delete_callsDestClientAndChangeLog() {
     service.delete("doc001.xml");
 
@@ -118,6 +127,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When deleting, given a destination prefix, then the key is scoped under the prefix")
   void delete_withPrefix_scopesKeyUnderPrefix() {
     S3MigrationService prefixed = serviceWithCleanupAndPrefix(false, false, "v1");
 
@@ -130,6 +140,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing the changelog, given no destination prefix, then it is saved at the bucket root")
   void writeChangeLog_withoutPrefix_savesAtBucketRoot() {
     when(changeLogService.buildChangeLog()).thenReturn("{\"changed\":[],\"deleted\":[]}");
 
@@ -141,6 +153,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing the changelog, given a daily migration, then the incremental changelog is built and saved")
   void writeChangeLog_dailyType_callsBuildChangeLog() {
     when(changeLogService.buildChangeLog()).thenReturn("{\"changed\":[],\"deleted\":[]}");
 
@@ -151,6 +165,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing the changelog, given a monthly migration, then the full changelog is built and saved")
   void writeChangeLog_monthlyType_callsBuildChangeLogAll() {
     when(changeLogService.buildChangeLogAll()).thenReturn("{\"change_all\":true}");
 
@@ -161,6 +177,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When saving a changelog, given a key and content, then it is written to the destination bucket")
   void saveChangelog_writesToDestBucket() {
     service.saveChangelog("changelogs/test.json", "{\"changed\":[]}");
 
@@ -168,6 +186,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When downloading a folder, given no objects, then nothing is downloaded")
   void downloadFolder_emptyResponse_downloadsNothing(@TempDir Path localDest) {
     var iterable = mock(ListObjectsV2Iterable.class);
     when(sourceClient.listObjectsV2Paginator(any(ListObjectsV2Request.class))).thenReturn(iterable);
@@ -179,6 +198,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When downloading a folder, given objects, then the files are downloaded")
   void downloadFolder_withObjects_downloadsMatchingFiles(@TempDir Path localDest) {
     var s3Object = S3Object.builder().key("daily/prefix/file.xml").build();
     var page = ListObjectsV2Response.builder().contents(List.of(s3Object)).build();
@@ -193,6 +213,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When downloading a folder, given an object with an empty key, then it is skipped")
   void downloadFolder_keyFilterExcludesEmpty_skipsEmptyKey(@TempDir Path localDest) {
     var s3Object = S3Object.builder().key("").build();
     var page = ListObjectsV2Response.builder().contents(List.of(s3Object)).build();
@@ -206,6 +227,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When uploading a folder, given a missing directory, then the upload is skipped")
   void uploadFolder_directoryNotExists_skipsUpload(@TempDir Path base) throws IOException {
     Path nonExistent = base.resolve("nonexistent");
 
@@ -218,6 +240,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When uploading a folder, given a monthly migration, then the files are uploaded without changelog entries")
   void uploadFolder_monthlyMode_uploadsWithoutChangelog(@TempDir Path localDir) throws IOException {
     Files.writeString(localDir.resolve("doc.xml"), "<root/>");
     var completed = mock(CompletedDirectoryUpload.class);
@@ -236,6 +260,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When uploading a folder, given a destination prefix, then the S3 prefix is applied and the returned keys are prefixed")
   void uploadFolder_withPrefix_appliesS3PrefixAndPrefixesReconciliationKeys(@TempDir Path localDir)
       throws IOException {
     Files.writeString(localDir.resolve("doc.xml"), "<root/>");
@@ -260,6 +286,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When uploading a folder, given failed transfers, then an IO exception is thrown")
   void uploadFolder_hasFailedTransfers_throwsIOException(@TempDir Path localDir)
       throws IOException {
     Files.writeString(localDir.resolve("doc.xml"), "<root/>");
@@ -281,6 +308,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When deleting objects, given an S3 exception, then it is wrapped in an unchecked IO exception")
   void deleteObjects_s3ExceptionThrown_wrapsInUncheckedIOException() {
     when(destClient.deleteObjects(any(DeleteObjectsRequest.class)))
         .thenThrow(S3Exception.builder().message("Access Denied").build());
@@ -290,6 +319,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When deleting objects, given an empty collection, then S3 is not called")
   void deleteObjects_emptyCollection_doesNotCallS3() {
     service.deleteObjects(List.of());
 
@@ -297,6 +327,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When deleting objects, given keys that fit into one chunk, then they are deleted in one request and recorded in the changelog")
   void deleteObjects_singleChunk_deletesAndRecordsChangeLog() {
     var response =
         DeleteObjectsResponse.builder()
@@ -314,6 +346,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When deleting objects, given more keys than the chunk size, then they are split into multiple requests")
   void deleteObjects_moreThanChunkSize_splitsIntoMultipleRequests() {
     List<String> keys = java.util.stream.IntStream.range(0, 1500).mapToObj(i -> "doc" + i).toList();
     when(destClient.deleteObjects(any(DeleteObjectsRequest.class)))
@@ -325,6 +359,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When deleting objects, given a response with errors, then no exception is thrown and nothing is recorded in the changelog")
   void deleteObjects_responseHasErrors_logsAndDoesNotThrow() {
     var response =
         DeleteObjectsResponse.builder()
@@ -338,6 +374,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When deleting documents, given a destination prefix, then the keys are scoped under the prefix and the relative keys are recorded")
   void deleteDocuments_withPrefix_scopesKeysAndRecordsRelativeKeys() {
     S3MigrationService prefixed = serviceWithCleanupAndPrefix(false, false, "v1");
     var response =
@@ -361,6 +399,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When deleting documents, given no destination prefix, then the keys are deleted as given")
   void deleteDocuments_withoutPrefix_deletesKeysAsGiven() {
     when(destClient.deleteObjects(any(DeleteObjectsRequest.class)))
         .thenReturn(
@@ -380,6 +420,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When deleting documents, given an empty collection, then S3 is not called")
   void deleteDocuments_emptyCollection_doesNotCallS3() {
     serviceWithCleanupAndPrefix(false, false, "v1").deleteDocuments(List.of());
 
@@ -387,6 +428,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given cleanup is disabled, then nothing is listed or deleted")
   void reconcileDestination_cleanupDisabled_doesNotListOrDelete() {
     service.reconcileDestination(Set.of("doc.xml"));
 
@@ -395,6 +438,7 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName("When reconciling the destination, given no stale objects, then nothing is deleted")
   void reconcileDestination_noStaleObjects_doesNotDelete() {
     S3MigrationService enabled = serviceWithCleanup(true, false);
     var current = S3Object.builder().key("doc.xml").build();
@@ -409,6 +453,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given stale objects and changelogs, then only the stale documents are deleted")
   void reconcileDestination_staleObjectsExcludingChangelogs_deletesOnlyStaleDocuments() {
     S3MigrationService enabled = serviceWithCleanup(true, false);
     var current = S3Object.builder().key("doc.xml").build();
@@ -436,6 +482,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given a destination prefix, then only objects under the prefix are listed")
   void reconcileDestination_withPrefix_listsOnlyUnderPrefix() {
     S3MigrationService prefixed = serviceWithCleanupAndPrefix(true, false, "v1");
     var current = S3Object.builder().key("v1/doc.xml").build();
@@ -454,6 +502,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When uploading and reconciling, given a non canonical nested prefix, then both use the same keys")
   void uploadAndReconcile_nonCanonicalNestedPrefix_useSameKeys(@TempDir Path localDir)
       throws IOException {
     Files.writeString(localDir.resolve("doc.xml"), "<root/>");
@@ -489,6 +539,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given a destination prefix, then its own changelogs are not treated as stale")
   void reconcileDestination_withPrefix_excludesOwnChangelogsFromStaleCheck() {
     S3MigrationService prefixed = serviceWithCleanupAndPrefix(true, false, "v1");
     var current = S3Object.builder().key("v1/doc.xml").build();
@@ -504,6 +556,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When writing the changelog, given a destination prefix, then it is saved under the prefix")
   void writeChangeLog_withPrefix_savesUnderPrefix() {
     S3MigrationService prefixed = serviceWithCleanupAndPrefix(false, false, "v1");
     when(changeLogService.buildChangeLog()).thenReturn("{\"changed\":[],\"deleted\":[]}");
@@ -516,6 +570,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given a dry run, then stale objects are listed but not deleted")
   void reconcileDestination_dryRun_listsButDoesNotDelete() {
     S3MigrationService dryRun = serviceWithCleanup(true, true);
     var stale = S3Object.builder().key("old-doc.xml").build();
@@ -530,6 +586,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given an empty upload set, then an exception is thrown and the bucket is not touched")
   void reconcileDestination_emptyUploadSet_throwsAndDoesNotTouchBucket() {
     S3MigrationService enabled = serviceWithCleanup(true, false);
 
@@ -542,6 +600,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given an empty upload set in a dry run, then an exception is still thrown")
   void reconcileDestination_emptyUploadSetInDryRun_stillThrows() {
     S3MigrationService dryRun = serviceWithCleanup(true, true);
 
@@ -550,6 +610,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When reconciling the destination, given an empty upload set and cleanup is disabled, then no exception is thrown")
   void reconcileDestination_emptyUploadSetButCleanupDisabled_doesNotThrow() {
     assertThatCode(() -> service.reconcileDestination(Set.of())).doesNotThrowAnyException();
 
@@ -557,6 +619,8 @@ class S3MigrationServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When uploading a folder, given a daily migration, then the keys relative to the upload folder are recorded in the changelog")
   void uploadFolder_dailyMode_recordsKeysRelativeToUploadFolder(@TempDir Path localDir)
       throws IOException {
     Files.writeString(localDir.resolve("doc.xml"), "<root/>");

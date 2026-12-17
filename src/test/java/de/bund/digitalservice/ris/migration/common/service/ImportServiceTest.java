@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.Month;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -32,6 +33,7 @@ class ImportServiceTest {
   }
 
   @Test
+  @DisplayName("When importing data, given local mode, then S3 is not used")
   void importData_localMode_skipsS3(@TempDir Path tempDir) throws Exception {
     when(s3ServiceProvider.getIfAvailable()).thenReturn(null);
 
@@ -46,6 +48,8 @@ class ImportServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When importing data, given a daily migration in cloud mode, then the folder of the previous day is checked and downloaded from S3")
   void importData_dailyCloudMode_downloadsFromS3() throws Exception {
     when(s3ServiceProvider.getIfAvailable()).thenReturn(s3MigrationService);
     when(s3MigrationService.resolveDailySourcePath(LocalDate.of(2025, Month.JANUARY, 15)))
@@ -60,6 +64,8 @@ class ImportServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When importing data, given a monthly migration in cloud mode, then the monthly folder is downloaded from S3")
   void importData_monthlyCloudMode_downloadsFromS3() throws Exception {
     when(s3ServiceProvider.getIfAvailable()).thenReturn(s3MigrationService);
     var monthlySource =
@@ -76,6 +82,8 @@ class ImportServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When importing data, given local mode and a missing directory, then no exception is thrown")
   void importData_localMode_missingDirectory_doesNotThrow() throws Exception {
     when(s3ServiceProvider.getIfAvailable()).thenReturn(null);
 

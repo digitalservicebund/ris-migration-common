@@ -7,6 +7,7 @@ import de.bund.digitalservice.ris.migration.common.config.MigrationType;
 import java.time.LocalDate;
 import java.time.Month;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -26,6 +27,8 @@ class MigrationStatusServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When updating the status, given a daily migration with a new daily version, then the daily version is updated")
   void updateStatus_daily_delegatesToUpdaterWithDailyVersion() {
     var context = new ExecutionContext();
     context.put("newDailyVersion", LocalDate.of(2025, Month.JANUARY, 15));
@@ -37,6 +40,8 @@ class MigrationStatusServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When updating the status, given a monthly migration with a new historic version, then the historic and daily versions are updated")
   void updateStatus_monthly_delegatesToUpdaterWithHistoricVersion() {
     var context = new ExecutionContext();
     context.put("newHistoricVersion", LocalDate.of(2024, Month.DECEMBER, 26));
@@ -48,6 +53,7 @@ class MigrationStatusServiceTest {
   }
 
   @Test
+  @DisplayName("When updating the status, given no version in the context, then no update happens")
   void updateStatus_noContextKeys_skipsUpdate() {
     service.updateStatus(new ExecutionContext(), MigrationType.DAILY);
 
@@ -56,6 +62,8 @@ class MigrationStatusServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "When updating the status, given a monthly migration with only a daily version, then no update happens")
   void updateStatus_monthlyMigrationType_dailyVersionKeyPresent_ignoresDailyKey() {
     // "newDailyVersion" is only honored when migrationType is "daily" (see
     // updateStatus_daily_delegatesToUpdaterWithDailyVersion); a monthly run with no historic key

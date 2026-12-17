@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.bund.digitalservice.ris.migration.common.model.DocumentNumberReference;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
@@ -13,6 +14,8 @@ import org.springframework.core.io.ByteArrayResource;
 class DeletionCsvItemReaderFactoryTest {
 
   @Test
+  @DisplayName(
+      "When creating a deletion CSV reader, given a CSV with several columns, then only the document number column is read")
   void create_readsDocumentNumberColumn_ignoringOthers() throws Exception {
     String csv =
         """
@@ -42,6 +45,8 @@ class DeletionCsvItemReaderFactoryTest {
   }
 
   @Test
+  @DisplayName(
+      "When creating a deletion CSV reader, given a missing resource, then opening does not throw and nothing is read")
   void create_missingResource_doesNotThrowOnOpen() throws Exception {
     var resource = new org.springframework.core.io.FileSystemResource("/nonexistent/deletions.csv");
 
@@ -64,6 +69,8 @@ class DeletionCsvItemReaderFactoryTest {
       implements DocumentNumberReference {}
 
   @Test
+  @DisplayName(
+      "When creating a deletion CSV reader, given a custom mapper, then all mapped columns are preserved")
   void create_customMapper_preservesAllColumns() throws Exception {
     String csv =
         """

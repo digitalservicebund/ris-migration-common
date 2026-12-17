@@ -6,6 +6,7 @@ import de.bund.digitalservice.ris.migration.common.model.JurisDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
@@ -20,6 +21,7 @@ class FileItemReaderTest {
   }
 
   @Test
+  @DisplayName("When reading files, given two XML files, then both are returned followed by null")
   void read_xmlFiles_returnsItemsAndThenNull(@TempDir Path dir) throws Exception {
     Files.writeString(dir.resolve("doc1.xml"), "<root><element>one</element></root>");
     Files.writeString(dir.resolve("doc2.xml"), "<root><element>two</element></root>");
@@ -39,6 +41,8 @@ class FileItemReaderTest {
   }
 
   @Test
+  @DisplayName(
+      "When reading files, given a missing directory, then null is returned and no input data is flagged")
   void read_missingDirectory_returnsNull() throws Exception {
     var reader = new FileItemReader("/nonexistent/path", delegate, ".xml");
     var context = new ExecutionContext();
@@ -52,6 +56,8 @@ class FileItemReaderTest {
   }
 
   @Test
+  @DisplayName(
+      "When reading files, given an extension filter, then files with other extensions are skipped")
   void read_filterByExtension_skipsNonMatchingFiles(@TempDir Path dir) throws Exception {
     Files.writeString(dir.resolve("doc.xml"), "<root><element>x</element></root>");
     Files.writeString(dir.resolve("doc.json"), "{\"test\":\"value\"}");
@@ -69,6 +75,8 @@ class FileItemReaderTest {
   }
 
   @Test
+  @DisplayName(
+      "When updating the execution context, given one file has been read, then the current file index is stored")
   void update_storesCurrentFileIndex(@TempDir Path dir) throws Exception {
     Files.writeString(dir.resolve("doc1.xml"), "<root><element>one</element></root>");
 
@@ -83,6 +91,8 @@ class FileItemReaderTest {
   }
 
   @Test
+  @DisplayName(
+      "When opening the reader, given a restart index in the execution context, then already processed files are skipped")
   void open_withRestartIndex_skipsProcessedFiles(@TempDir Path dir) throws Exception {
     Files.writeString(dir.resolve("a.xml"), "<root><element>a</element></root>");
     Files.writeString(dir.resolve("b.xml"), "<root><element>b</element></root>");
@@ -102,6 +112,8 @@ class FileItemReaderTest {
   }
 
   @Test
+  @DisplayName(
+      "When reading files, given a custom predicate, then only matching files are returned")
   void read_customPredicate_filtersCorrectly(@TempDir Path dir) throws Exception {
     Files.writeString(dir.resolve("include.xml"), "<root><element>keep</element></root>");
     Files.writeString(dir.resolve("exclude.xml"), "<root><element>drop</element></root>");
