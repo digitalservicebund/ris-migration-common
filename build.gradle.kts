@@ -26,7 +26,7 @@ java {
   }
 }
 
-val awsVersion = "2.60.4"
+val awsVersion = "2.61.0"
 val allureVersion = "3.2.0"
 
 dependencyManagement {
